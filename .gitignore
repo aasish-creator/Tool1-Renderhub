@@ -1,0 +1,13 @@
+# made while running
+__pycache__/
+*.pyc
+*.log
+*.db
+*.db-wal
+*.db-shm
+# each of these holds a key to the farm
+worker.json
+panel.json
+# this computer only
+.DS_Store
+.claude/

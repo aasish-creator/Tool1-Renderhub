@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ApplicationPackage SchemaVersion="1.0" AutodeskProduct="3ds Max" ProductType="Application" Name="Render Hub" Description="Render cameras on the office PCs" AppVersion="1.0.0" ProductCode="{81F6F145-8A87-4E41-86E6-11FB3EACD04D}" UpgradeCode="{236A590B-B097-4503-A68D-365822B09EFE}">
+  <CompanyDetails Name="Render Hub" />
+  <RuntimeRequirements OS="Win64" Platform="3ds Max" SeriesMin="2023" SeriesMax="2027" />
+  <Components Description="macroscripts parts">
+    <RuntimeRequirements OS="Win64" Platform="3ds Max" SeriesMin="2023" SeriesMax="2027" />
+    <ComponentEntry ModuleName="./Contents/renderhub.mcr" />
+  </Components>
+  <Components Description="pre-start-up scripts parts">
+    <RuntimeRequirements OS="Win64" Platform="3ds Max" SeriesMin="2025" SeriesMax="2027" />
+    <ComponentEntry ModuleName="./Contents/menu_2025.ms" />
+  </Components>
+  <Components Description="post-start-up scripts parts">
+    <RuntimeRequirements OS="Win64" Platform="3ds Max" SeriesMin="2023" SeriesMax="2024" />
+    <ComponentEntry ModuleName="./Contents/menu_2024.ms" />
+  </Components>
+</ApplicationPackage>

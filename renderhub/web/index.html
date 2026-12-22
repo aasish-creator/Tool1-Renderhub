@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Render Hub</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23d9d6d8'/%3E%3Ccircle cx='16' cy='17' r='10' fill='%231f2126'/%3E%3Crect y='23' width='32' height='9' fill='%236f7487'/%3E%3C/svg%3E">
+<link rel="preload" href="look/InstrumentSans-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="look/InstrumentSerif-Italic.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-view="now">
+<div id="world" aria-hidden="true"><img class="still" src="look/still.jpg" alt=""><img class="steps" src="look/steps.jpg" alt=""><canvas id="water"></canvas><div class="veil"></div><div class="night"></div></div>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="ripple" x="-4%" y="-4%" width="108%" height="108%"><feTurbulence type="fractalNoise" baseFrequency=".005 .075" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="30" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+
+<header class="bar">
+  <button id="home" class="mark" data-view="now" aria-label="Render Hub, the current render">render<i>hub</i></button>
+  <p id="summary" aria-live="polite"></p>
+  <nav id="tools" hidden>
+    <button class="link" data-view="now">Now</button>
+    <button class="link" data-view="renders">Renders</button>
+    <button class="link" data-view="pcs" id="pcs-link">PCs</button>
+    <button class="link" id="settings">Settings</button>
+    <button id="new" class="go">New render</button>
+  </nav>
+</header>
+<p id="trouble" role="alert" hidden></p>
+
+<main id="now" class="view" hidden>
+  <div class="words" id="job-head"></div>
+  <div class="screen" id="screen">
+    <button id="well" aria-label="Show this picture on the whole screen"><img id="picture" alt="" hidden><span id="nopicture"></span></button>
+    <div class="mirror" aria-hidden="true"><img id="mirror" alt=""></div>
+  </div>
+  <div class="water">
+    <div id="share"></div>
+    <div id="map-box" hidden>
+      <canvas id="map" tabindex="0" role="slider" aria-label="Pictures of this render"></canvas>
+      <div id="tip" hidden><img id="tip-pic" alt="" hidden><span id="tip-text"></span></div>
+      <div id="legend"></div>
+    </div>
+    <div id="sheet"></div>
+  </div>
+</main>
+
+<main id="renders" class="view" hidden>
+  <section aria-labelledby="renders-title"><h1 id="renders-title">All <i>renders</i></h1><div id="jobs"></div></section>
+  <section class="news" aria-labelledby="events-title"><h2 id="events-title">What happened</h2><ol id="events"></ol></section>
+</main>
+
+<main id="pcs" class="view" hidden>
+  <div class="over"><h1 id="pcs-title"></h1><button id="add-pc" class="line">Add a PC</button></div>
+  <div id="slabs"></div>
+</main>
+
+<main id="door" class="view" hidden>
+  <form id="door-form">
+    <h1>render <i>hub</i></h1>
+    <h2 id="door-title">Sign in</h2>
+    <p id="door-text"></p>
+    <div id="door-field"><label for="password" class="unseen">Password</label><input id="password" type="password" name="password" placeholder="Password" required minlength="8" autocomplete="current-password"><button class="go">Continue</button></div>
+    <p class="wrong" role="alert"></p>
+  </form>
+</main>
+
+<dialog id="details" class="sheet wide" aria-labelledby="details-title"><div class="head"><h2 id="details-title"></h2><button class="plain" data-close>Close</button></div><div id="job-more"></div></dialog>
+<dialog id="viewer" aria-label="Picture"><img id="big" alt=""><div class="strip"><button class="plain" data-step="-1">Previous</button><p id="big-name"></p><button class="plain" data-step="1">Next</button><button class="plain" data-close>Close</button></div></dialog>
+<dialog id="pc-dialog" class="sheet" aria-labelledby="pc-name"><div id="pc-body"></div></dialog>
+<dialog id="log-dialog" class="sheet wide" aria-labelledby="log-title">
+  <div class="head"><h2 id="log-title">Log</h2><a id="log-link" target="_blank" rel="noopener">Open as text</a><button class="plain" data-close>Close</button></div><pre id="log" tabindex="0"></pre>
+</dialog>
+<dialog id="ask" class="small" aria-labelledby="ask-text"><p id="ask-text"></p><div class="foot"><button class="plain" data-close>Go back</button><button class="go" id="ask-yes"></button></div></dialog>
+
+<dialog id="add-dialog" class="small" aria-labelledby="add-title">
+  <div class="head"><h2 id="add-title">Add a PC</h2><button class="plain" data-close>Close</button></div>
+  <p id="add-alone">Render Hub works on this PC only at the moment. To let others in, open the Render Hub folder on this PC and double-click <b>Let other PCs join</b>. Then come back here.</p>
+  <div id="add-steps">
+    <ol>
+      <li>On the PC you want to add, open <b id="add-address"></b> and sign in.</li>
+      <li>Download the package there and unzip it.</li>
+      <li>Double-click <b>Install on this PC</b>. It also adds the panel to 3ds Max.</li>
+    </ol>
+    <p class="hint">The PC shows up within a minute. The package contains the key to your farm, so don't send it to anyone.</p>
+    <div class="foot"><a class="button go" href="/api/worker-package" download>Download the package</a></div>
+  </div>
+</dialog>
+
+<dialog id="settings-dialog" class="sheet" aria-labelledby="settings-title">
+  <form id="settings-form" novalidate>
+    <div class="head"><h2 id="settings-title">Settings</h2><button type="button" class="plain" data-close>Close</button></div>
+    <label>Folder for scene copies<input name="store" placeholder="\\NAS\RenderHub" spellcheck="false"><small id="store-hint">Every PC has to reach it. The panel in 3ds Max saves a copy of the scene there for each render.</small></label>
+    <label>Delete copies after days<input name="keep_days" type="number" min="0" max="365"><small>0 keeps them for good.</small></label>
+    <label>One picture on several PCs<select name="lead"></select><small>Set up V-Ray's or Corona's list of helper PCs once on the PC you choose here. Until then, one PC renders one picture.</small></label>
+    <label>V-Ray or Corona render licences<input name="limit_max" type="number" min="0" max="999" placeholder="No limit"><small>No more than this many PCs render with 3ds Max at once.</small></label>
+    <label>Vantage licences<input name="limit_vantage" type="number" min="0" max="999" placeholder="No limit"></label>
+    <p class="wrong" role="alert"></p>
+    <div class="foot"><button type="button" class="plain" id="out">Sign out</button><button class="go">Save</button></div>
+  </form>
+</dialog>
+
+<dialog id="new-dialog" class="sheet wide" aria-labelledby="new-title">
+  <form id="new-form" novalidate>
+    <div class="head"><h2 id="new-title">New render</h2><button type="button" class="plain" data-close>Close</button></div>
+    <p class="hint">Quicker for 3ds Max: open the scene there and choose <b>Render Hub, Render cameras</b>. It finds the cameras by itself.</p>
+    <label>What to render<select name="type">
+      <optgroup label="3ds Max">
+        <option value="max:frames">Animation</option><option value="max:views">Several cameras</option>
+        <option value="max:together">One large still, PCs together</option><option value="max:strips">One large still, in strips</option>
+      </optgroup>
+      <optgroup label="Unreal Engine"><option value="unreal:frames">Animation from Movie Render Queue</option></optgroup>
+    </select></label>
+    <p class="hint" data-for="max:together">V-Ray or Corona share one picture between the PCs. Set up their list of helper PCs once, on the PC that leads.</p>
+    <p class="hint" data-for="max:strips">Lighting is worked out for each strip on its own, so check the joins. For final pictures, "together" is the better choice.</p>
+    <p class="hint" data-for="unreal">Simulations such as cloth, water or particles have to be cached, or frames from different PCs won't match. The preset has to save EXR, PNG or JPG.</p>
+    <div class="fields">
+      <label class="full">Name<input name="name" maxlength="80" placeholder="Entrance fly-through" required></label>
+      <label class="full" data-for="max">Scene file<input name="scene" placeholder="\\NAS\Projects\Tower\Entrance.max" spellcheck="false"></label>
+      <label class="full" data-for="unreal">Project file<input name="scene_u" placeholder="\\NAS\Projects\Tower\Tower.uproject" spellcheck="false"></label>
+      <label class="full">Output folder<input name="output" placeholder="\\NAS\Renders\Entrance" spellcheck="false"></label>
+      <label class="full" data-for="unreal">Map<input name="map" placeholder="/Game/Maps/Main" spellcheck="false"></label>
+      <label class="full" data-for="unreal">Level Sequence<input name="sequence" placeholder="/Game/Cinematics/Shot01" spellcheck="false"></label>
+      <label class="full" data-for="unreal">Movie Render Queue preset<input name="preset" placeholder="/Game/Cinematics/FinalQuality" spellcheck="false"></label>
+      <label class="full" data-for="frames">Frames<input name="frames" placeholder="0-899"><small>Several ranges are fine: 0-299, 450, 600-899</small></label>
+      <label class="full" data-for="max:views">Cameras, one per line<textarea name="cameras" rows="4" placeholder="Entrance&#10;Pool&#10;Lobby"></textarea></label>
+      <label data-for="max:frames max:together max:strips">Camera<input name="camera" placeholder="The one saved in the scene"></label>
+      <label data-for="max">3ds Max version<select name="version"></select></label>
+      <label data-for="max">Picture format<select name="format"><option value="png">PNG</option><option value="exr">EXR</option><option value="tif">TIF</option><option value="jpg">JPG</option><option value="tga">TGA</option></select></label>
+      <label data-for="max:together">Renderer<select name="renderer"><option value="vray_gpu">V-Ray GPU</option><option value="vray">V-Ray (processor)</option><option value="corona">Corona</option></select></label>
+      <label data-for="max:together">PC that leads<select name="lead"></select></label>
+      <label data-for="max:strips">Strips<input name="strips" type="number" min="2" max="64" value="10"></label>
+      <label data-for="max:strips">Overlap in pixels<input name="overlap" type="number" min="0" max="512" value="16"></label>
+    </div>
+    <details><summary>More options</summary>
+      <div class="fields">
+        <label>Width<input name="width" type="number" min="1" max="32768" placeholder="From the scene"></label>
+        <label>Height<input name="height" type="number" min="1" max="32768" placeholder="From the scene"></label>
+        <label>Graphics card needed<select name="min_vram"><option value="0">Any card</option><option value="16">16 GB or more</option><option value="24">24 GB or more</option><option value="40">40 GB or more</option></select><small>The whole scene has to fit in one card.</small></label>
+        <label data-for="max">PCs with a smaller card<select name="processor"><option value="">Leave them out</option><option value="1">Use their processor and RAM</option></select><small>For V-Ray GPU scenes set to the CUDA engine.</small></label>
+        <label data-for="max" id="ram-field">RAM those PCs need, in GB<input name="min_ram" type="number" min="0" max="4096" placeholder="Any"></label>
+        <label>Priority<select name="priority"><option value="90">High</option><option value="50" selected>Normal</option><option value="10">Low</option></select></label>
+        <label data-for="frames">Frames at a time<input name="chunk" type="number" min="1" max="5000" placeholder="Automatic"></label>
+        <label>Stop after minutes without a picture<input name="timeout" type="number" min="5" max="2880" placeholder="Automatic"><small>2 hours for animations, 12 to 24 hours for stills.</small></label>
+        <label class="check full" data-for="max:frames max:views unreal"><input type="checkbox" name="skip_existing"><span>Keep pictures that are already in the output folder</span></label>
+        <label class="check full" data-for="frames"><input type="checkbox" name="whole_ranges"><span>Render each range on one PC<small>Best for Unreal shots with motion that builds up over time.</small></span></label>
+        <label class="check full" data-for="unreal"><input type="checkbox" name="local_copy" checked><span>Copy the project to each PC first<small>Much faster than reading it over the network. Later renders only copy what changed.</small></span></label>
+      </div>
+    </details>
+    <p class="wrong" role="alert"></p>
+    <div class="foot"><button class="go">Add to the queue</button></div>
+  </form>
+</dialog>
+<script src="water.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
